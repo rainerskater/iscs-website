@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rainerskater.github.io/iscs-website/sitemap-index.xml

@@ -1,0 +1,75 @@
+---
+import { languages, ui, type Lang } from '../i18n/ui';
+import '../styles.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const site = Astro.site!.origin;
+const path = (l: string) => `${base}/${l}/`;
+const canonical = site + path(lang);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'ISCS',
+  alternateName: 'Inline Speedskating Competition Software',
+  applicationCategory: 'SportsApplication',
+  operatingSystem: 'Windows',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  description: t.description,
+  inLanguage: lang,
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="canonical" href={canonical} />
+    {Object.keys(languages).map((l) => <link rel="alternate" hreflang={l} href={site + path(l)} />)}
+    <link rel="alternate" hreflang="x-default" href={site + path('en')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      const s = localStorage.getItem('theme');
+      if (s) document.documentElement.dataset.theme = s;
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="site-header">
+      <a class="brand" href={path(lang)}>ISCS</a>
+      <nav aria-label="Main">
+        <a href="#features">{t.nav.features}</a>
+        <a href="#timing">{t.nav.timing}</a>
+        <a href="#events">{t.nav.events}</a>
+        <a href="#support">{t.nav.support}</a>
+      </nav>
+      <div class="tools">
+        {Object.entries(languages).map(([l, name]) => (
+          <a href={path(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}<span class="sr"> {name}</span></a>
+        ))}
+        <button id="theme" type="button" aria-label={t.theme}>◐</button>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <p>{t.footer} · <a href="https://github.com/rainerskater/ISCS_Updates">GitHub</a></p>
+    </footer>
+    <script is:inline>
+      document.getElementById('theme').addEventListener('click', () => {
+        const el = document.documentElement;
+        const dark = el.dataset.theme ? el.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        el.dataset.theme = dark ? 'light' : 'dark';
+        localStorage.setItem('theme', el.dataset.theme);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import { languages, ui, DOWNLOAD, REPO, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return Object.keys(languages).map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+---
+<Base lang={lang}>
+  <section class="hero">
+    <h1>{t.hero.h1}</h1>
+    <p>{t.hero.lead}</p>
+    <p class="actions">
+      <a class="btn" href={DOWNLOAD}>{t.hero.cta}</a>
+      <a class="btn alt" href={REPO}>{t.hero.secondary}</a>
+    </p>
+  </section>
+  <section id="features">
+    <h2>{t.featuresTitle}</h2>
+    <div class="grid">
+      {t.features.map(([h, p]) => <article><h3>{h}</h3><p>{p}</p></article>)}
+    </div>
+  </section>
+  <section id="timing"><h2>{t.timingTitle}</h2><p>{t.timingText}</p></section>
+  <section id="events"><h2>{t.eventsTitle}</h2><p>{t.eventsText}</p></section>
+  <section id="support">
+    <h2>{t.supportTitle}</h2><p>{t.supportText}</p>
+    <p><a class="btn" href={REPO}>{t.supportCta}</a></p>
+  </section>
+</Base>

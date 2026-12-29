@@ -1,0 +1,18 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ISCS</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={`${Astro.site!.origin}${base}/en/`} />
+    <script is:inline define:vars={{ base }}>
+      const l = navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en';
+      location.replace(`${base}/${l}/`);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${base}/en/`} /></noscript>
+  </head>
+  <body><a href={`${base}/en/`}>English</a> · <a href={`${base}/de/`}>Deutsch</a></body>
+</html>
